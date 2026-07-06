@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Have Fun 门店店长工作日报</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #0f172a;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding: 20px 10px; line-height: 1.5; }
+        .container { max-width: 600px; margin: 0 auto; background: var(--card-bg); padding: 25px 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        h1 { font-size: 20px; text-align: center; margin-bottom: 25px; color: var(--accent); letter-spacing: 1px; font-weight: 700; }
+        .section-title { font-size: 14px; font-weight: 700; text-transform: uppercase; margin: 25px 0 15px 0; padding-bottom: 5px; border-bottom: 2px solid var(--accent); color: var(--accent); }
+        .form-group { margin-bottom: 16px; }
+        .form-group.row-2 { display: flex; gap: 12px; }
+        .form-group.row-2 > div { flex: 1; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
+        label span { font-weight: normal; color: var(--text-muted); font-size: 12px; }
+        input[type="text"], input[type="number"], input[type="date"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; color: var(--text-main); background-color: #fff; transition: border 0.2s; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+        input[readonly] { background-color: #f1f5f9; color: var(--text-muted); cursor: not-allowed; }
+        .radio-group { display: flex; gap: 16px; margin-top: 6px; }
+        .radio-label { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+        .radio-label input { width: 16px; height: 16px; accent-color: var(--accent); }
+        textarea { resize: vertical; min-height: 60px; }
+        .btn { display: block; width: 100%; background: var(--accent); color: white; border: none; padding: 14px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 30px; transition: background 0.2s; }
+        .btn:hover { background: #1e293b; }
+        .result-box { margin-top: 20px; padding: 15px; background: #f1f5f9; border-radius: 6px; display: none; }
+        .result-box textarea { background: transparent; border: none; height: 180px; font-family: monospace; font-size: 13px; padding: 0; }
+        .result-box textarea:focus { border: none; }
+        .copy-btn { background: #64748b; color: white; border: none; padding: 8px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; margin-top: 10px; float: right; }
+        .notice-box { background: #fef2f2; border-left: 4px solid var(--danger); padding: 12px; border-radius: 4px; margin-bottom: 20px; font-size: 12px; color: #991b1b; }
+        .notice-box ul { margin-left: 18px; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Have Fun 门店店长工作日报</h1>
+    
+    <div class="notice-box">
+        <strong>⚠️ 总部稽核判定标准（自动扣分）：</strong>
+        <ul>
+            <li>数据空白、填写不实、漏项：每项扣 1 分</li>
+            <li>未开班前会、未消防检查：每项扣 5 分</li>
+            <li>日报迟报/不报：单次扣 10 分</li>
+        </ul>
+    </div>
+
+    <!-- 基本信息 -->
+    <div class="form-group row-2">
+        <div>
+            <label>门店名称</label>
+            <input type="text" id="storeName" placeholder="请输入门店名称" required>
+        </div>
+        <div>
+            <label>填报人</label>
+            <input type="text" id="reporter" placeholder="姓名" required>
+        </div>
+    </div>
+    <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="reportDate" required>
+    </div>
+
+    <!-- 一、核心经营 data -->
+    <div class="section-title">一、核心经营数据</div>
+    <div class="form-group row-2">
+        <div>
+            <label>今日目标营收 (元)</label>
+            <input type="number" id="targetRevenue" oninput="calcRate()">
+        </div>
+        <div>
+            <label>今日实际营收 (元)</label>
+            <input type="number" id="actualRevenue" oninput="calcRate()">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>完成率 (%)</label>
+        <input type="text" id="completionRate" readonly placeholder="自动计算">
+    </div>
+    <div class="form-group row-2">
+        <div>
+            <label>今日开台总数 (早)</label>
+            <input type="number" id="tableEarly">
+        </div>
+        <div>
+            <label>今日开台总数 (晚)</label>
+            <input type="number" id="tableLate">
+        </div>
+    </div>
+    <div class="form-group row-2">
+        <div>
+            <label>新增会员/办卡 (早)</label>
+            <input type="number" id="cardEarly">
+        </div>
+        <div>
+            <label>新增会员/办卡 (晚)</label>
+            <input type="number" id="cardLate">
+        </div>
+    </div>
+    <div class="form-group row-2">
+        <div>
+            <label>赠送/免单/折扣笔数</label>
+            <input type="text" id="discountCount" placeholder="如: 赠2/免1/折3">
+        </div>
+        <div>
+            <label>套餐核销 (单)</label>
+            <input type="number" id="packageVerify">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>经营数据备注说明</label>
+        <textarea id="bizRemark" placeholder="如月度目标分解说明或异常备注..."></textarea>
+    </div>
+
+    <!-- 二、人员管理 -->
+    <div class="section-title">二、人员管理量化</div>
+    <div class="form-group row-2">
+        <div>
+            <label>应出勤人数 (早)</label>
+            <input type="number" id="staffEarly">
+        </div>
+        <div>
+            <label>应出勤人数 (晚)</label>
+            <input type="number" id="staffLate">
+        </div>
+    </div>
+    <div class="form-group row-2">
+        <div>
+            <label>迟到人数</label>
+            <input type="number" id="lateCount">
+        </div>
+        <div>
+            <label>请假/缺岗人数</label>
+            <input type="number" id="leaveCount">
+        </div>
+    </div>
+    <div class="form-group row-2">
+        <div>
+            <label>兼职人数</label>
+            <input type="number" id="partTimeCount">
+        </div>
+        <div>
+            <label>兼职总工时 (小时)</label>
+            <input type="number" id="partTimeHours">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>员工职业形象</label>
+        <div class="radio-group">
+            <label class="radio-label"><input type="radio" name="appearance" value="达标" checked> 🟢 达标</label>
+            <label class="radio-label"><input type="radio" name="appearance" value="不达标"> 🔴 不达标</label>
+        </div>
+    </div>
+    <div class="form-group row-2" style="margin-top:12px;">
+        <div>
+            <label>今日班前会</label>
+            <div class="radio-group">
+                <label class="radio-label"><input type="radio" name="briefing" value="正常完成" checked> ✅ 正常完成</label>
+                <label class="radio-label"><input type="radio" name="briefing" value="未开"> ❌ 未开</label>
+            </div>
+        </div>
+        <div>
+            <label>班前会主持人</label>
+            <input type="text" id="briefingHost">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>人员管理原因说明</label>
+        <textarea id="staffRemark" placeholder="迟到、缺岗或形象不达标原因说明..."></textarea>
+    </div>
+
+    <!-- 三、现场管理 -->
+    <div class="section-title">三、现场管理量化检查</div>
+    <div class="form-group row-2">
+        <div>
+            <label>卫生不合格区域/包房</label>
+            <input type="number" id="dirtyRooms" placeholder="处/间">
+        </div>
+        <div>
+            <label>出品质量检查</label>
+            <div class="radio-group" style="margin-top:8px;">
+                <label class="radio-label"><input type="radio" name="productQuality" value="合格" checked> 🟢 合格</label>
+                <label class="radio-label"><input type="radio" name="productQuality" value="不合格"> 🔴 不合格</label>
+            </div>
+        </div>
+    </div>
+    <div class="form-group row-2">
+        <div>
+            <label>设备故障数 <span>(台/间)</span></label>
+            <input type="number" id="deviceFaults">
+        </div>
+        <div>
+            <label>客户投诉次数</label>
+            <input type="number" id="customerComplaints">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>服务违规/违纪人次</label>
+        <input type="number" id="serviceViolations">
+    </div>
+    <div class="form-group">
+        <label>现场管理说明 <span>(故障/投诉原因)</span></label>
+        <textarea id="sceneRemark" placeholder="请输入详情说明..."></textarea>
+    </div>
+
+    <!-- 四、客户关系 -->
+    <div class="section-title">四、客户关系</div>
+    <div class="form-group row-2">
+        <div>
+            <label>老客户/VIP维护 <span>(标2)</span></label>
+            <input type="number" id="vipMaintain" placeholder="桌/房">
+        </div>
+        <div>
+            <label>自来客维护 <span>(标3)</span></label>
+            <input type="number" id="walkInMaintain" placeholder="桌/房">
+        </div>
+    </div>
+    <div class="form-group row-2">
+        <div>
+            <label>新增建立关系客户 (人)</label>
+            <input type="number" id="newRelations">
+        </div>
+        <div>
+            <label>线上客户点评回复 (条)</label>
+            <input type="number" id="onlineReplies">
+        </div>
+    </div>
+
+    <!-- 五、成本与损耗 -->
+    <div class="section-title">五、成本与损耗</div>
+    <div class="form-group row-2">
+        <div>
+            <label>临期产品 <span>(酒<30天/食<7天)</span></label>
+            <input type="number" id="nearExpired" placeholder="份/瓶">
+        </div>
+        <div>
+            <label>食材/酒水报损</label>
+            <input type="number" id="damagedGoods" placeholder="份/瓶">
+        </div>
+    </div>
+    <div class="form-group row-2">
+        <div>
+            <label>今日酒水回收 (瓶)</label>
+            <input type="number" id="recycledDrinks">
+        </div>
+        <div>
+            <label>酒水盘点差异 (瓶)</label>
+            <input type="number" id="inventoryDiff">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>成本损耗说明 <span>(品名/数量/原因)</span></label>
+        <textarea id="costRemark" placeholder="请输入临期或报损详情..."></textarea>
+    </div>
+
+    <!-- 六、安全 & 合规 -->
+    <div class="section-title">六、安全 & 合规</div>
+    <div class="form-group">
+        <label>消防安全检查（设施/通道）</label>
+        <div class="radio-group">
+            <label class="radio-label"><input type="radio" name="fireCheck" value="完成" checked> ✅ 完成</label>
+            <label class="radio-label"><input type="radio" name="fireCheck" value="未完成"> ❌ 未完成</label>
+        </div>
+    </div>
+    <div class="form-group row-2" style="margin-top:12px;">
+        <div>
+            <label>安全隐患发现数量 (处)</label>
+            <input type="number" id="safetyHazards">
+        </div>
+        <div>
+            <label>现场突发事件 (起)</label>
+            <input type="number" id="accidents">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>安全隐患解决 / 突发事件说明</label>
+        <textarea id="safetyRemark" placeholder="请输入说明..."></textarea>
+    </div>
+
+    <button type="button" class="btn" onclick="generateReport()">生成群汇报文本</button>
+
+    <!-- 结果输出 -->
+    <div class="result-box" id="resultBox">
+        <button class="copy-btn" onclick="copyText()">复制文本</button>
+        <label>📋 复制下方文本发送至群聊：</label>
+        <textarea id="outputText" readonly></textarea>
+    </div>
+</div>
+
+<script>
+    // 自动设定今天日期
+    document.getElementById('reportDate').valueAsDate = new Date();
+
+    // 自动计算完成率
+    function calcRate() {
+        const target = parseFloat(document.getElementById('targetRevenue').value);
+        const actual = parseFloat(document.getElementById('actualRevenue').value);
+        const rateInput = document.getElementById('completionRate');
+        if (target && actual) {
+            const rate = ((actual / target) * 100).toFixed(1);
+            rateInput.value = rate + '%';
+        } else {
+            rateInput.value = '';
+        }
+    }
+
+    // 生成汇报纯文字
+    function generateReport() {
+        const getValue = (id, suffix = '') => {
+            const val = document.getElementById(id).value;
+            return val ? val + suffix : '-';
+        };
+        const getRadio = (name) => {
+            const el = document.querySelector(`input[name="${name}"]:checked`);
+            return el ? el.value : '-';
+        };
+
+        const storeName = getValue('storeName');
+        const reportDate = getValue('reportDate');
+        const reporter = getValue('reporter');
+
+        let txt = `📝 【Have Fun 门店店长工作日报】\n`;
+        txt += `━━━━━━━━━━━━━━━━━━━\n`;
+        txt += `🏪 门店：${storeName}\n`;
+        txt += `📅 日期：${reportDate}\n`;
+        txt += `👤 填报人：${reporter}\n\n`;
+
+        txt += `一、核心经营数据\n`;
+        txt += `1. 今日目标营收：${getValue('targetRevenue', ' 元')}\n`;
+        txt += `2. 今日实际营收：${getValue('actualRevenue', ' 元')}\n`;
+        txt += `3. 营业完成率：${getValue('completionRate')}\n`;
+        txt += `4. 开台总数：早班 ${getValue('tableEarly')} | 晚班 ${getValue('tableLate')}\n`;
+        txt += `5. 新增会员办卡：早班 ${getValue('cardEarly')} | 晚班 ${getValue('cardLate')}\n`;
+        txt += `6. 赠送/免单/折扣笔数：${getValue('discountCount')}\n`;
+        txt += `7. 套餐核销：${getValue('packageVerify', ' 单')}\n`;
+        txt += `💡 经营备注：${getValue('bizRemark')}\n\n`;
+
+        txt += `二、人员管理量化\n`;
+        txt += `1. 应出勤人数：早班 ${getValue('staffEarly')} | 晚班 ${getValue('staffLate')}\n`;
+        txt += `2. 迟到人数：${getValue('lateCount', ' 人')} | 请假缺岗：${getValue('leaveCount', ' 人')}\n`;
+        txt += `3. 兼职人员：${getValue('partTimeCount', ' 人')} | 总工时：${getValue('partTimeHours', ' 小时')}\n`;
+        txt += `4. 职业形象：${getRadio('appearance')}\n`;
+        txt += `5. 今日班前会：${getRadio('briefing')} (主持人: ${getValue('briefingHost')})\n`;
+        txt += `💡 人员备注：${getValue('staffRemark')}\n\n`;
+
+        txt += `三、现场管理量化检查\n`;
+        txt += `1. 卫生不合格区域/包房：${getValue('dirtyRooms', ' 处')}\n`;
+        txt += `2. 出品质量检查：${getRadio('productQuality')}\n`;
+        txt += `3. 设备故障数：${getValue('deviceFaults', ' 台/间')}\n`;
+        txt += `4. 客户投诉次数：${getValue('customerComplaints', ' 次')}\n`;
+        txt += `5. 服务违规人次：${getValue('serviceViolations', ' 人次')}\n`;
+        txt += `💡 现场备注：${getValue('sceneRemark')}\n\n`;
+
+        txt += `四、客户关系\n`;
+        txt += `1. 老客户/VIP维护：${getValue('vipMaintain', ' 桌/房')}\n`;
+        txt += `2. 自来客维护：${getValue('walkInMaintain', ' 桌/房')}\n`;
+        txt += `3. 新增关系客户：${getValue('newRelations', ' 人')}\n`;
+        txt += `4. 线上点评回复：${getValue('onlineReplies', ' 条')}\n\n`;
+
+        txt += `五、成本与损耗\n`;
+        txt += `1. 临期产品数：${getValue('nearExpired', ' 份/瓶')}\n`;
+        txt += `2. 食材/酒水报损：${getValue('damagedGoods', ' 份/瓶')}\n`;
+        txt += `3. 今日酒水回收：${getValue('recycledDrinks', ' 瓶')}\n`;
+        txt += `4. 酒水盘点差异：${getValue('inventoryDiff', ' 瓶')}\n`;
+        txt += `💡 损耗备注：${getValue('costRemark')}\n\n`;
+
+        txt += `六、安全 & 合规\n`;
+        txt += `1. 消防安全检查：${getRadio('fireCheck')}\n`;
+        txt += `2. 安全隐患数量：${getValue('safetyHazards', ' 处')}\n`;
+        txt += `3. 现场突发事件：${getValue('accidents', ' 起')}\n`;
+        txt += `💡 安全备注：${getValue('safetyRemark')}\n`;
+        txt += `━━━━━━━━━━━━━━━━━━━`;
+
+        document.getElementById('outputText').value = txt;
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 复制文本功能
+    function copyText() {
+        const copyText = document.getElementById("outputText");
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(copyText.value);
+        alert("日报文本已成功复制到剪贴板！可以直接粘贴发送到群聊。");
+    }
+</script>
+
+</body>
+</html>
